@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calculadora Completa</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #282c34;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .calculadora {
+    background: #1e2127;
+    border-radius: 12px;
+    padding: 20px;
+    width: 320px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  }
+  .display {
+    background: #121519;
+    border-radius: 8px;
+    padding: 15px;
+    font-size: 2.5rem;
+    text-align: right;
+    margin-bottom: 15px;
+    word-wrap: break-word;
+    min-height: 50px;
+    user-select: none;
+  }
+  .botoes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  button {
+    padding: 20px;
+    font-size: 1.3rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background: #3a3f4b;
+    color: #eee;
+    transition: background-color 0.2s ease;
+  }
+  button:hover {
+    background: #575e6b;
+  }
+  button.operador {
+    background: #ff9500;
+    color: #fff;
+  }
+  button.operador:hover {
+    background: #ffa733;
+  }
+  button.limpar {
+    background: #ff3b30;
+    color: #fff;
+  }
+  button.limpar:hover {
+    background: #ff6157;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculadora">
+  <div id="display" class="display">0</div>
+  <div class="botoes">
+    <button class="limpar" id="clear">C</button>
+    <button id="backspace">←</button>
+    <button class="operador" data-valor="/">÷</button>
+    <button class="operador" data-valor="*">×</button>
+
+    <button data-valor="7">7</button>
+    <button data-valor="8">8</button>
+    <button data-valor="9">9</button>
+    <button class="operador" data-valor="-">−</button>
+
+    <button data-valor="4">4</button>
+    <button data-valor="5">5</button>
+    <button data-valor="6">6</button>
+    <button class="operador" data-valor="+">+</button>
+
+    <button data-valor="1">1</button>
+    <button data-valor="2">2</button>
+    <button data-valor="3">3</button>
+    <button id="igual" class="operador">=</button>
+
+    <button data-valor="0" style="grid-column: span 2;">0</button>
+    <button data-valor=".">.</button>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  const botoes = document.querySelectorAll('button');
+  let expressao = '';
+
+  function atualizarDisplay() {
+    display.textContent = expressao || '0';
+  }
+
+  function adicionarValor(valor) {
+    // Evita dois operadores seguidos
+    const operadores = ['+', '-', '*', '/'];
+
+    if (operadores.includes(valor)) {
+      if (expressao === '' && valor !== '-') {
+        // Não começa com operador (exceto negativo)
+        return;
+      }
+      const ultimo = expressao.slice(-1);
+      if (operadores.includes(ultimo)) {
+        // Substitui operador repetido
+        expressao = expressao.slice(0, -1);
+      }
+      expressao += valor;
+      atualizarDisplay();
+      return;
+    }
+
+    if (valor === '.') {
+      // Evita múltiplos pontos no número atual
+      const partes = expressao.split(/[\+\-\*\/]/);
+      const ultimoNumero = partes[partes.length - 1];
+      if (ultimoNumero.includes('.')) return;
+    }
+
+    expressao += valor;
+    atualizarDisplay();
+  }
+
+  function calcular() {
+    try {
+      // Remove operadores no final da expressão
+      while (['+', '-', '*', '/'].includes(expressao.slice(-1))) {
+        expressao = expressao.slice(0, -1);
+      }
+      let resultado = Function('"use strict";return (' + expressao + ')')();
+      if (resultado === Infinity || resultado === -Infinity) {
+        resultado = 'Erro: divisão por zero';
+      } else {
+        resultado = parseFloat(resultado.toFixed(10)); // Limita casas decimais
+      }
+      expressao = resultado.toString();
+      atualizarDisplay();
+    } catch {
+      expressao = '';
+      display.textContent = 'Erro';
+    }
+  }
+
+  botoes.forEach(botao => {
+    botao.addEventListener('click', () => {
+      const valor = botao.getAttribute('data-valor');
+      if (botao.id === 'clear') {
+        expressao = '';
+        atualizarDisplay();
+      } else if (botao.id === 'backspace') {
+        expressao = expressao.slice(0, -1);
+        atualizarDisplay();
+      } else if (botao.id === 'igual') {
+        calcular();
+      } else if (valor) {
+        adicionarValor(valor);
+      }
+    });
+  });
+
+  atualizarDisplay();
+</script>
+
+</body>
+</html>
